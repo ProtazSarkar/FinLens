@@ -12,7 +12,6 @@ if backend_root not in sys.path:
 from werkzeug.security import generate_password_hash
 from app import create_app
 from database.models import db, UserBasicDetails, TransactionLog, TransactionClassification
-from sandbox.shadow_db import shadow_sandbox
 
 
 def seed_large_dataset():
@@ -195,10 +194,6 @@ def seed_large_dataset():
         db.session.commit()
         total_tx = TransactionLog.query.count()
         print(f"[SEED SUCCESS] Total transactions in database now: {total_tx}")
-
-        # Reseed in-memory shadow sandbox
-        shadow_sandbox.seed_from_live_db()
-        print("[SEED] In-memory shadow sandbox updated successfully!")
 
 
 if __name__ == "__main__":

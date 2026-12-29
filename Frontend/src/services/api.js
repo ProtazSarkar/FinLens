@@ -8,19 +8,20 @@ export const ENDPOINTS = {
     LIST: '/user/all',
     ME: '/user/me',
     DEPOSIT: (id) => `/user/${id}/deposit`,
+    DASHBOARD: (id) => `/user/${id}/dashboard`,
+    PROFILE: (id) => `/user/${id}/profile`,
   },
   TRANSACTIONS: {
     TRANSFER: '/transaction/transfer',
     PREDICT: '/transaction/predict',
+    FEEDBACK: (id) => `/transaction/${id}/feedback`,
+    CLASSIFIER_STATS: '/transaction/classifier/stats',
+    CLASSIFIER_EXPORT: '/transaction/classifier/feedback/export',
+    INSIGHTS: '/transaction/insights',
     VERIFY: '/transaction/verify',
     STATS: '/transaction/stats',
     ALL: '/transaction/history/all',
     BY_USER: (id) => `/transaction/history/${id}`,
-  },
-  CHAT: {
-    ASK: '/chat/ask',
-    SUGGESTIONS: '/chat/suggestions',
-    RECURRENCE: '/chat/recurrence',
   },
   HEALTH: '/health',
 };
@@ -88,7 +89,19 @@ export const api = {
       body: JSON.stringify({ amount: Number(amount) }),
     }).then(handleResponse),
 
-  // Transaction endpoints
+  getUserDashboard: (userId) =>
+    fetch(`${API_BASE}${ENDPOINTS.USERS.DASHBOARD(userId)}`, {
+      headers: getHeaders(),
+    }).then(handleResponse),
+
+  updateUserProfile: (userId, payload) =>
+    fetch(`${API_BASE}${ENDPOINTS.USERS.PROFILE(userId)}`, {
+      method: 'PUT',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    }).then(handleResponse),
+
+  // Transaction & classifier endpoints
   transfer: (payload) =>
     fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.TRANSFER}`, {
       method: 'POST',
@@ -102,6 +115,32 @@ export const api = {
       headers: getHeaders(),
       body: JSON.stringify(payload),
     }).then(handleResponse),
+
+  submitFeedback: (txId, payload) =>
+    fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.FEEDBACK(txId)}`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    }).then(handleResponse),
+
+  getClassifierStats: (userId = null) => {
+    const q = userId ? `?user_id=${userId}` : '';
+    return fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.CLASSIFIER_STATS}${q}`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
+
+  exportClassifierFeedback: () =>
+    fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.CLASSIFIER_EXPORT}`, {
+      headers: getHeaders(),
+    }).then(handleResponse),
+
+  getInsights: (userId = null) => {
+    const q = userId ? `?user_id=${userId}` : '';
+    return fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.INSIGHTS}${q}`, {
+      headers: getHeaders(),
+    }).then(handleResponse);
+  },
 
   verifyReceipt: (signature) =>
     fetch(`${API_BASE}${ENDPOINTS.TRANSACTIONS.VERIFY}`, {
@@ -136,30 +175,6 @@ export const api = {
     fetch(`${API_BASE}${ENDPOINTS.HEALTH}`, {
       headers: getHeaders(),
     }).then(handleResponse),
-
-  // NL-to-SQL & Chatbot endpoints
-  askChat: (prompt, activeUserId = null, forceExecute = false) =>
-    fetch(`${API_BASE}${ENDPOINTS.CHAT.ASK}`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({
-        prompt,
-        active_user_id: activeUserId,
-        force_execute: forceExecute,
-      }),
-    }).then(handleResponse),
-
-  getChatSuggestions: () =>
-    fetch(`${API_BASE}${ENDPOINTS.CHAT.SUGGESTIONS}`, {
-      headers: getHeaders(),
-    }).then(handleResponse),
-
-  getRecurrenceInsights: (userId = null) => {
-    const q = userId ? `?user_id=${userId}` : '';
-    return fetch(`${API_BASE}${ENDPOINTS.CHAT.RECURRENCE}${q}`, {
-      headers: getHeaders(),
-    }).then(handleResponse);
-  },
 };
 
 export default api;

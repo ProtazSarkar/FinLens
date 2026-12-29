@@ -2,14 +2,13 @@ import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Navbar from './components/Navbar';
 import Dashboard from './pages/Dashboard';
-import AiAnalytics from './pages/AiAnalytics';
+import UserDashboard from './pages/UserDashboard';
 import Transfer from './pages/Transfer';
 import Transactions from './pages/Transactions';
 import Users from './pages/Users';
 import Register from './pages/Register';
 import DepositModal from './components/DepositModal';
 import Toast from './components/Toast';
-import ChatBotDrawer from './components/ChatBotDrawer';
 
 function AppContent() {
   const { currentView } = useApp();
@@ -20,7 +19,7 @@ function AppContent() {
 
       <main style={{ flex: 1 }}>
         {currentView === 'dashboard' && <Dashboard />}
-        {currentView === 'ai-analytics' && <AiAnalytics />}
+        {currentView === 'user-dashboard' && <UserDashboard />}
         {currentView === 'transfer' && <Transfer />}
         {currentView === 'transactions' && <Transactions />}
         {currentView === 'users' && <Users />}
@@ -45,11 +44,11 @@ function AppContent() {
           padding: '0 0.5rem',
         }}>
           <div>
-            <strong>SmartLedger</strong> • AI Financial Intelligence & Cryptographic Double-Entry Ledger
+            <strong>FinLens</strong> • Hybrid Transaction Classifier & User Spend Dashboard
           </div>
           <div style={{ display: 'flex', gap: '1.25rem' }}>
-            <span>Backend API: <strong style={{ color: 'var(--success)' }}>v2.0 Connected</strong></span>
-            <span>Theme: <strong>Clean White</strong></span>
+            <span>Backend API: <strong style={{ color: 'var(--success)' }}>Active</strong></span>
+            <span>Classifier: <strong>3-Layer Uncertainty-Aware</strong></span>
           </div>
         </div>
       </footer>
@@ -57,7 +56,6 @@ function AppContent() {
       {/* Global Modals & Notifications */}
       <DepositModal />
       <Toast />
-      <ChatBotDrawer />
     </div>
   );
 }

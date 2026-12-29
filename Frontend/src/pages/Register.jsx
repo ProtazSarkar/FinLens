@@ -65,7 +65,7 @@ export default function Register() {
         <div className="view-title-group" style={{ textAlign: 'center' }}>
           <h1>Create New Account</h1>
           <p className="view-subtitle">
-            Register a personal wallet or business merchant account on the SmartLedger system
+            Register a personal wallet or business merchant account on the FinLens system
           </p>
         </div>
       </div>

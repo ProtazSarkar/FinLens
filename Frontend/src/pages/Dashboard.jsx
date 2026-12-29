@@ -5,24 +5,22 @@ import {
   WalletIcon,
   SparklesIcon,
   SendIcon,
-  UsersIcon,
   ChartIcon,
   CreditCardIcon,
   HistoryIcon,
   PlusIcon,
-  BotIcon,
   ShieldCheckIcon,
 } from '../components/Icons';
 import { DonutPieChart, BarTrendChart } from '../components/Charts';
 import TransactionDetailModal from '../components/TransactionDetailModal';
 
 export default function Dashboard() {
-  const { stats, users, setCurrentView, navigateToSendMoney, setIsChatOpen } = useApp();
+  const { stats, users, setCurrentView, navigateToSendMoney } = useApp();
   const [selectedTx, setSelectedTx] = useState(null);
   const [recurrenceData, setRecurrenceData] = useState(null);
 
   useEffect(() => {
-    api.getRecurrenceInsights()
+    api.getInsights()
       .then((data) => setRecurrenceData(data))
       .catch(() => {});
   }, []);
@@ -37,6 +35,10 @@ export default function Dashboard() {
   const monthlyTrends = stats?.monthly_trends || [];
   const topMerchants = stats?.top_merchants || [];
   const recentTransactions = stats?.recent_transactions || [];
+  const classifierStats = stats?.classifier || {};
+  const peakMonth = monthlyTrends.length
+    ? monthlyTrends.reduce((best, m) => (m.total_amount > best.total_amount ? m : best), monthlyTrends[0])
+    : null;
 
   return (
     <div className="page-container">
@@ -50,7 +52,7 @@ export default function Dashboard() {
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
           <button
-            onClick={() => setCurrentView('ai-analytics')}
+            onClick={() => setCurrentView('user-dashboard')}
             className="btn-subtle btn-sm"
             style={{
               background: 'linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%)',
@@ -59,7 +61,7 @@ export default function Dashboard() {
               fontWeight: 700,
             }}
           >
-            <SparklesIcon size={15} /> Open AI Analytics
+            <WalletIcon size={15} /> Open My Dashboard
           </button>
           <button
             onClick={() => setCurrentView('register')}
@@ -127,10 +129,10 @@ export default function Dashboard() {
           <div>
             <div className="kpi-label">Monthly Burn Estimate</div>
             <div className="kpi-value" style={{ color: 'var(--ai)' }}>
-              ₹{Number(recurrenceData?.estimated_monthly_burn || 8340).toLocaleString('en-IN')}
+              ₹{Number(recurrenceData?.estimated_monthly_burn || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
             </div>
             <div className="kpi-subtext">
-              <SparklesIcon size={13} style={{ color: 'var(--ai)' }} /> {recurrenceData?.recurring_count || 7} detected subscriptions & bills
+              <SparklesIcon size={13} style={{ color: 'var(--ai)' }} /> {recurrenceData?.recurring_count || 0} detected recurring patterns
             </div>
           </div>
           <div className="kpi-icon-wrap" style={{ background: 'var(--ai-bg)', color: 'var(--ai)' }}>
@@ -189,7 +191,12 @@ export default function Dashboard() {
               color: 'var(--text-muted)',
             }}
           >
-            <span>Peak Month: <strong>Oct 2026 (₹67,317)</strong></span>
+            <span>
+              Peak Month:{' '}
+              <strong>
+                {peakMonth ? `${peakMonth.label} (₹${Number(peakMonth.total_amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })})` : 'N/A'}
+              </strong>
+            </span>
             <span>Total Trend Volume: <strong>₹{Number(totalVolume).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong></span>
           </div>
         </div>
@@ -283,7 +290,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* AI Copilot Callout */}
+          {/* Classifier Uncertainty & User Dashboard Callout */}
           <div
             style={{
               background: 'linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%)',
@@ -299,18 +306,18 @@ export default function Dashboard() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--ai)', fontWeight: 700, fontSize: '0.9rem' }}>
-                <SparklesIcon size={16} /> FinLens NL-to-SQL Analytics Copilot
+                <ShieldCheckIcon size={16} /> 3-Layer Classifier & Active Learning
               </div>
               <p style={{ fontSize: '0.825rem', color: 'var(--text-body)', margin: '0.25rem 0 0' }}>
-                Ask plain-English queries, view generated SQL, and test queries in an in-memory shadow sandbox.
+                {classifierStats.needs_review_count || 0} ambiguous transaction(s) flagged • {classifierStats.user_verified_count || 0} user-verified label(s) collected • Avg confidence {((classifierStats.avg_confidence || 0) * 100).toFixed(1)}%.
               </p>
             </div>
             <button
-              onClick={() => setCurrentView('ai-analytics')}
+              onClick={() => setCurrentView('user-dashboard')}
               className="btn-primary btn-sm"
               style={{ flexShrink: 0, background: 'var(--ai)' }}
             >
-              <BotIcon size={15} /> Open ChatGPT Studio
+              <WalletIcon size={15} /> Open User Dashboard
             </button>
           </div>
         </div>

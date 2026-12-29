@@ -1,6 +1,5 @@
 import os
 
-from api.chat import chat_bp
 from api.transaction import transaction_bp
 from api.user import user_bp
 from config import Config
@@ -44,18 +43,36 @@ def create_app():
         db.create_all()
         seed_demo_data_if_empty()
 
-    # Register Blueprints according to README route specifications
+    # Register Blueprints
     app.register_blueprint(user_bp, url_prefix="/api/user")
     app.register_blueprint(transaction_bp, url_prefix="/api/transaction")
-    app.register_blueprint(chat_bp, url_prefix="/api/chat")
 
     @app.route("/api/health", methods=["GET"])
     def health():
         return jsonify({
             "status": "healthy",
-            "service": "SmartLedger AI Ledger Engine",
+            "service": "FinLens Transaction Classifier & Spend Dashboard API",
             "database": "active",
         }), 200
+
+    @app.errorhandler(Exception)
+    def handle_unhandled_exception(e):
+        from werkzeug.exceptions import HTTPException
+        if isinstance(e, HTTPException):
+            return jsonify({
+                "success": False,
+                "error": e.description,
+                "status": e.code,
+            }), e.code
+        from util.logger import log_runtime_error
+        import traceback
+        tb = traceback.format_exc()
+        log_runtime_error(f"Flask API Runtime Exception: {type(e).__name__}", tb)
+        return jsonify({
+            "success": False,
+            "error": "An internal server error occurred.",
+            "status": 500
+        }), 500
 
     return app
 

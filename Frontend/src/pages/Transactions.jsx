@@ -122,7 +122,7 @@ export default function Transactions() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `smartledger_export_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `finlens_export_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -134,7 +134,7 @@ export default function Transactions() {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(filteredTransactions, null, 2));
     const link = document.createElement('a');
     link.setAttribute('href', dataStr);
-    link.setAttribute('download', `smartledger_export_${new Date().toISOString().slice(0, 10)}.json`);
+    link.setAttribute('download', `finlens_export_${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

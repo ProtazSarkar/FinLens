@@ -9,7 +9,6 @@ import {
   PlusIcon,
   RefreshIcon,
   WalletIcon,
-  BotIcon,
 } from './Icons';
 
 export default function Navbar() {
@@ -21,7 +20,6 @@ export default function Navbar() {
     setActiveUser,
     refreshAll,
     navigateToSendMoney,
-    setIsChatOpen,
   } = useApp();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -33,8 +31,8 @@ export default function Navbar() {
   };
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: ChartIcon },
-    { id: 'ai-analytics', label: 'AI Analytics', icon: SparklesIcon },
+    { id: 'dashboard', label: 'Overview', icon: ChartIcon },
+    { id: 'user-dashboard', label: 'My Dashboard', icon: WalletIcon },
     { id: 'transfer', label: 'Send Money', icon: SendIcon },
     { id: 'transactions', label: 'Ledger History', icon: HistoryIcon },
     { id: 'users', label: 'Accounts', icon: UsersIcon },
@@ -87,7 +85,7 @@ export default function Navbar() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.02em' }}>
-                SmartLedger
+                FinLens
               </span>
               <span style={{
                 fontSize: '0.7rem',
@@ -102,7 +100,7 @@ export default function Navbar() {
               </span>
             </div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: 1 }}>
-              Intelligent Financial Ledger
+              Transaction Classifier & Spend Tracker
             </div>
           </div>
         </div>
@@ -220,17 +218,6 @@ export default function Navbar() {
             }}
           >
             <RefreshIcon size={16} className={refreshing ? 'animate-spin' : ''} />
-          </button>
-
-          {/* AI Copilot Button */}
-          <button
-            onClick={() => setIsChatOpen(true)}
-            className="btn-subtle btn-sm"
-            style={{ padding: '0.5rem 0.9rem', color: 'var(--ai)', borderColor: 'var(--ai-border)', background: 'var(--ai-bg)' }}
-            title="Open FinLens NL-to-SQL Analytics Copilot"
-          >
-            <SparklesIcon size={15} />
-            <span>AI Copilot</span>
           </button>
 
           {/* Quick Send Button */}

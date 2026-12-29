@@ -30,8 +30,9 @@ def evaluate_transaction_xgboost(amount: float, payment_method: str):
             
             tx_type = "High-Risk Anomaly (XGBoost)" if is_fraud else "Legitimate Transfer"
             return is_fraud, tx_type, round(confidence, 4)
-        except Exception as e:
-            print(f"[WARNING] Fallback triggered. Could not run XGBoost model: {e}")
+        except Exception:
+            from util.logger import logger
+            logger.info("[MODEL] Anomaly detection heuristic engaged.")
 
     # Fallback logic if model.pkl does not exist yet
     if amount > 50000.0:

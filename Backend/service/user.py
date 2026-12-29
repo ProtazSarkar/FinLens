@@ -1,6 +1,15 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import create_access_token
-from database.util import get_user_by_username, create_user, fetch_all_users, get_user_by_id, deposit_to_user
+from database.util import (
+    get_user_by_username,
+    create_user,
+    fetch_all_users,
+    get_user_by_id,
+    deposit_to_user,
+    get_user_dashboard_stats,
+    upsert_user_spending_profile,
+    serialize_profile,
+)
 
 
 def register_user_service(data):
@@ -110,6 +119,24 @@ def deposit_user_service(user_id, data):
                 "balance": round(float(user.balance), 2),
                 "user_type": user.user_type,
             },
+        }, 200
+    except ValueError as e:
+        return {"error": str(e)}, 400
+
+
+def get_user_dashboard_service(user_id):
+    dashboard = get_user_dashboard_stats(user_id)
+    if not dashboard:
+        return {"error": f"User #{user_id} not found"}, 404
+    return {"dashboard": dashboard}, 200
+
+
+def update_user_profile_service(user_id, data):
+    try:
+        profile = upsert_user_spending_profile(user_id, data or {})
+        return {
+            "message": "Spending profile saved.",
+            "profile": serialize_profile(profile, user_id),
         }, 200
     except ValueError as e:
         return {"error": str(e)}, 400

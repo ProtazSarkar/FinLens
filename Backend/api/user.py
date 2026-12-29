@@ -6,6 +6,8 @@ from service.user import (
     get_all_users_service,
     get_me_service,
     deposit_user_service,
+    get_user_dashboard_service,
+    update_user_profile_service,
 )
 
 user_bp = Blueprint("user_bp", __name__)
@@ -35,6 +37,19 @@ def get_all_users():
 def deposit(user_id):
     data = request.get_json() or {}
     res, status = deposit_user_service(user_id, data)
+    return jsonify(res), status
+
+
+@user_bp.route("/<int:user_id>/dashboard", methods=["GET"])
+def user_dashboard(user_id):
+    res, status = get_user_dashboard_service(user_id)
+    return jsonify(res), status
+
+
+@user_bp.route("/<int:user_id>/profile", methods=["PUT", "POST"])
+def update_user_profile(user_id):
+    data = request.get_json() or {}
+    res, status = update_user_profile_service(user_id, data)
     return jsonify(res), status
 
 

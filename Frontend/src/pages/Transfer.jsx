@@ -33,6 +33,7 @@ export default function Transfer() {
 
   // Live AI Prediction state
   const [livePrediction, setLivePrediction] = useState(null);
+  const [overrideCategory, setOverrideCategory] = useState('');
   const [predicting, setPredicting] = useState(false);
   const debounceRef = useRef(null);
 
@@ -78,6 +79,8 @@ export default function Transfer() {
           location: location,
           sender: senderObj?.username || '',
           receiver: receiverObj?.username || '',
+          sender_id: senderId ? parseInt(senderId) : null,
+          receiver_id: receiverId ? parseInt(receiverId) : null,
         });
         if (res.prediction) {
           setLivePrediction(res.prediction);
@@ -154,6 +157,7 @@ export default function Transfer() {
         amount: numAmount,
         payment_method: paymentMethod,
         location: location.trim(),
+        ...(overrideCategory ? { override_category: overrideCategory } : {}),
       };
 
       const res = await api.transfer(payload);
@@ -166,6 +170,7 @@ export default function Transfer() {
       showToast(`Transfer of ₹${numAmount.toLocaleString()} completed successfully!`, 'success');
       await refreshAll();
       setAmount('');
+      setOverrideCategory('');
     } catch (err) {
       setError(err.data?.error || err.message || 'Transaction failed to process.');
     } finally {
@@ -431,30 +436,74 @@ export default function Transfer() {
             </div>
           </div>
 
-          {/* Live AI Classification Banner */}
+          {/* Live AI Classification Banner (Top-3 + Uncertainty Gate) */}
           {livePrediction && (
             <div style={{
-              background: 'var(--ai-bg)',
-              border: '1px solid var(--ai-border)',
+              background: livePrediction.needs_review ? 'var(--warning-bg)' : 'var(--ai-bg)',
+              border: `1px solid ${livePrediction.needs_review ? 'var(--warning-border)' : 'var(--ai-border)'}`,
               borderRadius: 'var(--radius-md)',
               padding: '1rem',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '1rem',
-              flexWrap: 'wrap',
+              flexDirection: 'column',
+              gap: '0.65rem',
             }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--ai)', fontWeight: 700, fontSize: '0.85rem' }}>
-                  <SparklesIcon size={16} /> Live AI Category Prediction
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: livePrediction.needs_review ? 'var(--warning-text)' : 'var(--ai)', fontWeight: 700, fontSize: '0.85rem' }}>
+                    {livePrediction.needs_review ? <AlertTriangleIcon size={16} /> : <SparklesIcon size={16} />}
+                    {overrideCategory
+                      ? `User Confirmed Override: ${overrideCategory}`
+                      : livePrediction.needs_review
+                      ? 'Ambiguous Price Zone — Please Confirm Category'
+                      : 'Live 3-Layer Category Prediction'}
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-body)', marginTop: '0.2rem' }}>
+                    Confidence: <strong>{((livePrediction.confidence || 0) * 100).toFixed(1)}%</strong>
+                    {' • '}Source: <strong>{livePrediction.decision_source}</strong>
+                    {' • '}Entropy: <strong>{Number(livePrediction.uncertainty_score || 0).toFixed(2)}</strong>
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-body)', marginTop: '0.2rem' }}>
-                  Model inference confidence: <strong>{((livePrediction.confidence || 0.95) * 100).toFixed(1)}%</strong>
-                </div>
+                <span className={`badge badge-${(overrideCategory || livePrediction.category || 'General').toLowerCase().replace(/\s+/g, '_')}`} style={{ fontSize: '0.85rem', padding: '0.4rem 0.85rem' }}>
+                  {overrideCategory || livePrediction.category}
+                </span>
               </div>
-              <span className={`badge badge-${(livePrediction.category || 'General').toLowerCase().replace(/\s+/g, '_')}`} style={{ fontSize: '0.85rem', padding: '0.4rem 0.85rem' }}>
-                {livePrediction.category}
-              </span>
+
+              {livePrediction.explanation && (
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  {livePrediction.explanation}
+                </div>
+              )}
+
+              {Array.isArray(livePrediction.top_candidates) && livePrediction.top_candidates.length > 0 && (
+                <div>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                    Top-3 Candidates (click to confirm & teach model):
+                  </span>
+                  <div className="chip-group" style={{ marginTop: '0.35rem' }}>
+                    {livePrediction.top_candidates.map((cand) => (
+                      <button
+                        key={cand.category}
+                        type="button"
+                        className={`chip-btn ${overrideCategory === cand.category ? 'active' : ''}`}
+                        onClick={() =>
+                          setOverrideCategory((prev) => (prev === cand.category ? '' : cand.category))
+                        }
+                      >
+                        {cand.category} ({Math.round((cand.probability || 0) * 100)}%)
+                      </button>
+                    ))}
+                    {overrideCategory && (
+                      <button
+                        type="button"
+                        className="chip-btn"
+                        onClick={() => setOverrideCategory('')}
+                      >
+                        Reset to Auto
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
